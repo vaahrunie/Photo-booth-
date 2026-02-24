@@ -1,0 +1,230 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2868
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\froman\fcharset0 Times-Roman;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 <!DOCTYPE html>\
+<html>\
+<head>\
+<title>Dreamy Sticker Photo Booth</title>\
+\
+<style>\
+body \{\
+    text-align: center;\
+    font-family: Arial, sans-serif;\
+    background: #0b1e3d;\
+    margin: 0;\
+\}\
+\
+h1 \{\
+    color: #d6dcff;\
+    margin-top: 20px;\
+\}\
+\
+video \{\
+    border-radius: 20px;\
+    margin-top: 20px;\
+\}\
+\
+button \{\
+    margin: 10px;\
+    padding: 10px 20px;\
+    font-size: 16px;\
+    border-radius: 12px;\
+    border: none;\
+    background: #7f8cff;\
+    color: white;\
+    cursor: pointer;\
+\}\
+\
+#countdown \{\
+    font-size: 40px;\
+    font-weight: bold;\
+    color: #cdd4ff;\
+    margin: 10px;\
+\}\
+\
+/* Canvas wrapper for dragging */\
+#editor \{\
+    position: relative;\
+    display: inline-block;\
+\}\
+\
+canvas \{\
+    background: white;\
+    margin-top: 20px;\
+\}\
+\
+/* Sticker panel */\
+#stickerPanel \{\
+    margin-top: 20px;\
+\}\
+\
+.stickerBtn \{\
+    font-size: 30px;\
+    cursor: pointer;\
+    margin: 5px;\
+\}\
+</style>\
+</head>\
+\
+<body>\
+\
+<h1>\uc0\u11088  Dreamy Sticker Booth \u11088 </h1>\
+\
+<video id="video" width="300" height="225" autoplay></video>\
+<div id="countdown"></div>\
+\
+<br>\
+<button onclick="startStrip()">Start Strip</button>\
+<button onclick="downloadStrip()">Download</button>\
+\
+<div id="editor">\
+    <canvas id="stripCanvas" width="350" height="1100"></canvas>\
+</div>\
+\
+<div id="stickerPanel">\
+    <h3 style="color:white;">Add Stickers:</h3>\
+    <span class="stickerBtn" onclick="addSticker('\uc0\u11088 ')">\u11088 </span>\
+    <span class="stickerBtn" onclick="addSticker('\uc0\u55356 \u57216 ')">\u55356 \u57216 </span>\
+    <span class="stickerBtn" onclick="addSticker('\uc0\u55358 \u56715 ')">\u55358 \u56715 </span>\
+    <span class="stickerBtn" onclick="addSticker('\uc0\u55357 \u56470 ')">\u55357 \u56470 </span>\
+    <span class="stickerBtn" onclick="addSticker('\uc0\u9729 \u65039 ')">\u9729 \u65039 </span>\
+</div>\
+\
+<script>\
+const video = document.getElementById("video");\
+const canvas = document.getElementById("stripCanvas");\
+const ctx = canvas.getContext("2d");\
+const countdownEl = document.getElementById("countdown");\
+const editor = document.getElementById("editor");\
+\
+let photos = [];\
+let stickers = [];\
+let selectedSticker = null;\
+\
+navigator.mediaDevices.getUserMedia(\{ video: true \})\
+.then(stream => video.srcObject = stream)\
+.catch(() => alert("Camera access denied"));\
+\
+async function startStrip() \{\
+    photos = [];\
+    for (let i = 0; i < 4; i++) \{\
+        await countdown(3);\
+        takePhoto();\
+        await sleep(500);\
+    \}\
+    createStrip();\
+\}\
+\
+function takePhoto() \{\
+    const tempCanvas = document.createElement("canvas");\
+    tempCanvas.width = 300;\
+    tempCanvas.height = 225;\
+    const tempCtx = tempCanvas.getContext("2d");\
+    tempCtx.drawImage(video, 0, 0, 300, 225);\
+    photos.push(tempCanvas);\
+\}\
+\
+function createStrip() \{\
+    ctx.fillStyle = "#ffffff";\
+    ctx.fillRect(0, 0, canvas.width, canvas.height);\
+\
+    let y = 40;\
+    photos.forEach(photo => \{\
+        ctx.drawImage(photo, 25, y, 300, 225);\
+        y += 260;\
+    \});\
+\
+    drawStickers();\
+\}\
+\
+function addSticker(emoji) \{\
+    const sticker = \{\
+        emoji: emoji,\
+        x: 150,\
+        y: 200\
+    \};\
+    stickers.push(sticker);\
+    drawStickers();\
+\}\
+\
+function drawStickers() \{\
+    createStripBase();\
+    stickers.forEach(sticker => \{\
+        ctx.font = "40px Arial";\
+        ctx.fillText(sticker.emoji, sticker.x, sticker.y);\
+    \});\
+\}\
+\
+function createStripBase() \{\
+    ctx.fillStyle = "#ffffff";\
+    ctx.fillRect(0, 0, canvas.width, canvas.height);\
+\
+    let y = 40;\
+    photos.forEach(photo => \{\
+        ctx.drawImage(photo, 25, y, 300, 225);\
+        y += 260;\
+    \});\
+\}\
+\
+canvas.addEventListener("mousedown", function(e) \{\
+    const rect = canvas.getBoundingClientRect();\
+    const x = e.clientX - rect.left;\
+    const y = e.clientY - rect.top;\
+\
+    stickers.forEach(sticker => \{\
+        if (x > sticker.x - 20 && x < sticker.x + 20 &&\
+            y > sticker.y - 20 && y < sticker.y + 20) \{\
+            selectedSticker = sticker;\
+        \}\
+    \});\
+\});\
+\
+canvas.addEventListener("mousemove", function(e) \{\
+    if (selectedSticker) \{\
+        const rect = canvas.getBoundingClientRect();\
+        selectedSticker.x = e.clientX - rect.left;\
+        selectedSticker.y = e.clientY - rect.top;\
+        drawStickers();\
+    \}\
+\});\
+\
+canvas.addEventListener("mouseup", function() \{\
+    selectedSticker = null;\
+\});\
+\
+function downloadStrip() \{\
+    const link = document.createElement("a");\
+    link.download = "dreamy-sticker-strip.png";\
+    link.href = canvas.toDataURL();\
+    link.click();\
+\}\
+\
+function countdown(seconds) \{\
+    return new Promise(resolve => \{\
+        let count = seconds;\
+        countdownEl.innerText = count;\
+        const interval = setInterval(() => \{\
+            count--;\
+            countdownEl.innerText = count > 0 ? count : "\uc0\u55357 \u56568 ";\
+            if (count < 0) \{\
+                clearInterval(interval);\
+                countdownEl.innerText = "";\
+                resolve();\
+            \}\
+        \}, 1000);\
+    \});\
+\}\
+\
+function sleep(ms) \{\
+    return new Promise(resolve => setTimeout(resolve, ms));\
+\}\
+</script>\
+\
+</body>\
+</html>}
